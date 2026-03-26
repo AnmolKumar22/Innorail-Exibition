@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InnoRail 2026 – Exhibitor Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2d52;--navy-mid:#1a3f6f;--navy-light:#e8f0f9;
+  --amber:#e8850a;--amber-light:#fff7ed;--amber-border:#fcd9a0;
+  --bg:#f1f4f8;--surface:#fff;--border:#dde3ed;--border-mid:#c8d2e0;
+  --text:#1a2535;--text-mid:#4a5568;--text-light:#8a96a8;
+  --green:#16a34a;--green-light:#f0fdf4;--green-border:#bbf7d0;
+  --red:#dc2626;--red-light:#fef2f2;--blue:#2563eb;--blue-light:#eff6ff;
+  --shadow:0 1px 3px rgba(15,45,82,.08),0 1px 2px rgba(15,45,82,.05);
+  --shadow-md:0 4px 16px rgba(15,45,82,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+input,select,textarea,button{font-family:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:4px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)!important;box-shadow:0 0 0 3px rgba(232,133,10,.12)!important}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .25s ease both}
+
+/* ══ HEADER ══ */
+.hdr{background:var(--navy);height:78px;display:flex;align-items:center;padding:0 24px;gap:16px;z-index:200;flex-shrink:0;box-shadow:0 2px 12px rgba(15,45,82,.28)}
+.hdr-logo{display:flex;align-items:center;gap:11px}
+.hdr-logo-icon{width:34px;height:34px;border-radius:9px;background:rgba(232,133,10,.25);border:1.5px solid rgba(232,133,10,.5);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hdr-brand-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;line-height:1.1}
+.hdr-brand-sub{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.3px}
+.hdr-sep{width:1px;height:28px;background:rgba(255,255,255,.15);margin:0 4px;flex-shrink:0}
+.stall-pill{padding:3px 11px;border-radius:20px;background:rgba(22,163,74,.2);border:1px solid rgba(22,163,74,.4);color:#4ade80;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px}
+.stall-dot{width:6px;height:6px;border-radius:50%;background:#4ade80}
+.stall-info{font-size:12px;color:rgba(255,255,255,.6)}
+.stall-info strong{color:#fff}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hdr-uname{font-size:13px;font-weight:600;color:#fff;text-align:right}
+.hdr-uemail{font-size:11px;color:rgba(255,255,255,.5);text-align:right}
+.hdr-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* ══ LAYOUT ROW ══ */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* ══ SIDEBAR ══ */
+.sidebar{
+  width:228px;flex-shrink:0;background:var(--surface);
+  border-right:1.5px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.sb-nav-label{font-size:10px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;padding:18px 16px 8px}
+.sb-nav{padding:4px 10px 10px}
+
+/* top-level nav button */
+.nav-btn{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px 12px;border-radius:9px;border:none;text-align:left;
+  background:transparent;color:var(--text-mid);font-weight:500;font-size:13.5px;
+  margin-bottom:2px;transition:background .15s,color .15s;
+  border-left:3px solid transparent;
+}
+.nav-btn:hover{background:var(--navy-light);color:var(--navy)}
+.nav-btn .nb-icon{font-size:17px;flex-shrink:0;opacity:.7;transition:color .15s,opacity .15s}
+.nav-btn:hover .nb-icon{color:var(--amber);opacity:1}
+.nav-btn .nb-label{flex:1}
+.nav-btn .nb-arrow{font-size:10px;margin-left:auto;transition:transform .22s;line-height:1}
+.nav-btn.active{background:var(--navy-light);color:var(--navy);font-weight:700;border-left-color:var(--amber)}
+.nav-btn.active .nb-icon{color:var(--amber);opacity:1}
+/* parent open state: rotate arrow */
+.nav-btn.co-open .nb-arrow{transform:rotate(180deg)}
+
+/* sub-menu */
+.sub-menu{overflow:hidden;max-height:0;transition:max-height .28s cubic-bezier(.4,0,.2,1)}
+.sub-menu.open{max-height:300px}
+.sub-btn{
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:9px 12px 9px 36px;border:none;text-align:left;
+  background:transparent;color:var(--text-mid);font-weight:500;font-size:13px;
+  border-left:3px solid transparent;transition:background .15s,color .15s;cursor:pointer;
+}
+.sub-btn:hover{background:var(--navy-light);color:var(--navy)}
+.sub-btn.active{background:var(--amber-light);color:var(--amber);font-weight:700;border-left-color:var(--amber)}
+.sub-btn .sb-icon{font-size:14px;flex-shrink:0}
+
+/* sidebar footer */
+.sb-footer{margin-top:auto;padding:14px 16px;border-top:1.5px solid var(--border);background:var(--bg)}
+.sb-footer-ttl{font-size:10px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.sb-footer-row{display:flex;gap:7px;align-items:flex-start;margin-bottom:5px;font-size:11.5px;color:var(--text-mid)}
+.sb-footer-icon{font-size:13px;flex-shrink:0}
+
+/* ══ MAIN ══ */
+.main{flex:1;overflow-y:auto;padding:28px 30px}
+.page{display:none}.page.active{display:block}
+
+/* ══ PAGE HEADER ══ */
+.pg-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:1.5px solid var(--border)}
+.pg-hdr-left{display:flex;gap:14px;align-items:center}
+.pg-hdr-icon{width:46px;height:46px;border-radius:12px;background:var(--amber-light);border:1.5px solid var(--amber-border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.pg-hdr-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--navy);line-height:1.2}
+.pg-hdr-sub{font-size:13px;color:var(--text-mid);margin-top:3px}
+
+/* ══ CARD ══ */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:22px;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
+.card-hover:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.sc-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--border)}
+.sc-icon{font-size:17px}.sc-title{font-weight:700;font-size:14px;color:var(--navy)}
+.sc-sub{font-size:12px;color:var(--text-light);margin-top:1px}
+.sc-accent{margin-left:auto;width:28px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--amber-border))}
+
+/* ══ ALERT ══ */
+.alert{border-radius:9px;padding:11px 15px;font-size:12.5px;display:flex;gap:9px;align-items:flex-start;margin-bottom:16px}
+.alert-amber{background:var(--amber-light);border:1px solid var(--amber-border);color:#92400e}
+.alert-green{background:var(--green-light);border:1px solid var(--green-border);color:#15803d}
+.alert-blue{background:var(--blue-light);border:1px solid #bfdbfe;color:#1e40af}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+
+/* ══ STATUS BADGE ══ */
+.bs{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.bs-dot{width:6px;height:6px;border-radius:50%}
+.bs-approved{background:var(--green-light);color:var(--green);border:1px solid var(--green-border)}.bs-approved .bs-dot{background:var(--green)}
+.bs-pending{background:#fffbeb;color:#b45309;border:1px solid #fde68a}.bs-pending .bs-dot{background:#b45309}
+.bs-paid{background:var(--green-light);color:var(--green);border:1px solid var(--green-border)}.bs-paid .bs-dot{background:var(--green)}
+
+/* ══ FIELD ══ */
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;font-weight:700;color:var(--text-mid);letter-spacing:.3px}
+.req{color:var(--red);margin-left:3px}
+.fi{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-size:13.5px;width:100%;transition:border-color .2s,box-shadow .2s}
+textarea.fi{resize:vertical}
+.fi-ro{background:#f8fafc;cursor:not-allowed}
+.field-note{font-size:11px;color:var(--text-light);margin-top:1px}
+
+/* ══ BUTTONS ══ */
+.btn{padding:10px 22px;border-radius:9px;border:none;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .18s}
+.btn-p{background:var(--amber);color:#fff}.btn-p:hover{background:#c4720a}
+.btn-s{background:var(--navy-light);color:var(--navy);border:1.5px solid var(--border)}.btn-s:hover{background:#d8e6f5}
+.btn-full{width:100%;justify-content:center;padding:12px 22px}
+
+/* ══ UPLOAD ══ */
+.upload-zone{border:2px dashed var(--border-mid);border-radius:10px;padding:22px 18px;text-align:center;cursor:pointer;background:#fafbfd;transition:border-color .2s,background .2s}
+.upload-zone:hover{border-color:var(--amber);background:var(--amber-light)}
+
+/* ══ PROGRESS ══ */
+.progress-wrap{background:var(--bg);border-radius:20px;height:7px;overflow:hidden}
+.progress-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--amber),#f5a623);transition:width .4s}
+
+/* ══ GRID HELPERS ══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g2c{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cs2{grid-column:1/-1}
+.fc{display:flex;flex-direction:column}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-14{gap:14px}.gap-16{gap:16px}.gap-18{gap:18px}.gap-20{gap:20px}
+.mt-18{margin-top:18px}.mb-6{margin-bottom:6px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-14{margin-bottom:14px}
+
+/* ══ DASHBOARD SPECIFICS ══ */
+.stat-card{padding:18px;border-top-width:3px;border-top-style:solid}
+.stat-label{font-size:11px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:800;font-family:'Playfair Display',serif}
+.checklist-item{display:flex;align-items:center;gap:11px;padding:9px 13px;border-radius:9px;cursor:pointer;border:1px solid;margin-bottom:8px;transition:background .15s}
+.checklist-item.done{background:var(--green-light);border-color:var(--green-border)}
+.checklist-item.todo{background:var(--bg);border-color:var(--border)}
+.ci-circle{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.ci-circle.done{background:var(--green);border:2px solid var(--green);color:#fff}
+.ci-circle.todo{background:var(--surface);border:2px solid var(--border-mid);color:transparent}
+.done .ci-label{color:var(--green);font-weight:600;font-size:13px}
+.todo .ci-label{color:var(--text);font-size:13px}
+.ci-cta{margin-left:auto;font-size:11px;color:var(--amber);font-weight:600}
+.dl-row{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:8px;border:1px solid;margin-bottom:7px}
+.dl-urgent{background:#fffbeb;border-color:#fde68a}
+.dl-normal{background:var(--bg);border-color:var(--border)}
+.dl-label{font-size:12.5px;color:var(--text)}
+.dl-date{font-size:12px;font-weight:700;white-space:nowrap;margin-left:8px}
+.dl-urgent .dl-date{color:#b45309}
+.dl-normal .dl-date{color:var(--text-mid)}
+.pay-row{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border-radius:8px;margin-bottom:6px;background:var(--bg);border:1px solid var(--border)}
+.contact-card{background:linear-gradient(135deg,var(--navy),var(--navy-mid));border:none;margin-top:18px;display:flex;align-items:center;gap:20px}
+.contact-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#fff;margin-bottom:4px}
+
+/* ══ DOWNLOADS ══ */
+.dld-card{display:flex;align-items:center;gap:14px;padding:15px 18px}
+.dld-name{font-size:13.5px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dld-meta{font-size:11.5px;color:var(--text-light);margin-top:3px}
+.dld-type{padding:2px 9px;border-radius:5px;font-size:11px;font-weight:700;display:inline-block;margin-bottom:4px}
+
+/* ══ COST TABLE ══ */
+.cost-table{background:var(--bg);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.cost-row{display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border)}
+.cost-row:last-child{border-bottom:none}
+.cost-hi{background:var(--amber-light)}
+.cost-lbl{font-size:13px;color:var(--text-mid)}
+.cost-hi .cost-lbl{color:var(--amber);font-weight:700}
+.cost-val{font-size:13px;font-weight:500;color:var(--text)}
+.cost-hi .cost-val{color:var(--amber);font-weight:800}
+.cost-bold .cost-lbl,.cost-bold .cost-val{font-weight:700}
+
+/* ══ EQUIP ══ */
+.equip-grid{display:grid;grid-template-columns:2fr 1fr 1fr 24px;gap:7px;align-items:center}
+
+/* ══ FASCIA ══ */
+.fascia-wrap{border-radius:10px;overflow:hidden;box-shadow:var(--shadow-md)}
+.fascia-hdr-bar{padding:20px 28px;display:flex;align-items:center;justify-content:space-between;min-height:80px}
+.fascia-interior{background:#e5e7eb;padding:18px 24px;display:flex;align-items:center;justify-content:center;height:90px;color:#9ca3af;font-size:12px}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap}
+.preset-btn{padding:5px 11px;border-radius:7px;font-size:11px;font-weight:600;border:1.5px solid var(--border);cursor:pointer}
+.color-swatch{width:40px;height:36px;border-radius:7px;border:1.5px solid var(--border);cursor:pointer;padding:2px}
+.color-row{display:flex;gap:8px;align-items:center}
+
+/* ══ BADGES ══ */
+.badge-mini{width:130px;border-radius:10px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.12);border:1px solid var(--border)}
+.bm-header{padding:7px 10px;text-align:center}
+.bm-body{background:#fff;padding:8px 10px;text-align:center}
+.bm-photo{width:30px;height:30px;border-radius:50%;background:var(--bg);margin:0 auto 5px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px}
+.bm-name{font-size:10px;font-weight:700;color:var(--navy)}
+.bm-desig{font-size:9px;color:var(--text-mid);margin-top:1px}
+.bm-type{margin-top:6px;padding:2px 6px;border-radius:4px;font-size:8px;font-weight:700;color:#fff;display:inline-block}
+
+/* ══ LOGO ══ */
+.logo-preview-box{border-radius:10px;padding:24px 20px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;min-height:90px;border:1.5px solid var(--border)}
+.spec-row{display:flex;justify-content:space-between;padding:7px 11px;background:var(--bg);border-radius:7px;margin-bottom:5px}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class=""><img src="Innorail.png" width="100"> </div>
+  </div>
+  <div class="hdr-sep"></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="stall-pill"><div class="stall-dot"></div>Approved</div>
+    <div class="stall-info">Stall <strong>A-14</strong> · Hangar A · 36 sqm</div>
+  </div>
+  <div class="hdr-right">
+    <div><div class="hdr-uname">Acme Rail Systems Ltd.</div><div class="hdr-uemail">exhibitor@acmerail.com</div></div>
+    <div class="hdr-avatar">👤</div>
+  </div>
+</header>
+
+<!-- ══ LAYOUT ROW ══ -->
+<div class="layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sb-nav-label">Navigation</div>
+    <nav class="sb-nav">
+
+      <button class="nav-btn active" id="nav-dashboard" onclick="goPage('dashboard',this)">
+        <span class="nb-icon">📊</span><span class="nb-label">Dashboard</span>
+      </button>
+
+      <button class="nav-btn" id="nav-company" onclick="toggleCompany()">
+        <span class="nb-icon">🏢</span><span class="nb-label">Company Details</span><span class="nb-arrow">▾</span>
+      </button>
+      <div class="sub-menu" id="sub-company">
+        <button class="sub-btn" id="sub-logo"        onclick="goSub('logo',this)">        <span class="sb-icon">🖼️</span> Upload Logo</button>
+        <button class="sub-btn" id="sub-badges"      onclick="goSub('badges',this)">      <span class="sb-icon">🪪</span> POC Registrations</button>
+        <button class="sub-btn" id="sub-fascia"      onclick="goSub('fascia',this)">      <span class="sb-icon">🎨</span> Fascia</button>
+        <button class="sub-btn" id="sub-electricity" onclick="goSub('electricity',this)"> <span class="sb-icon">⚡</span> Electricity</button>
+      </div>
+
+      <button class="nav-btn" id="nav-catalogue" onclick="goPage('catalogue',this)">
+        <span class="nb-icon">📖</span><span class="nb-label">Catalogue</span>
+      </button>
+
+      <button class="nav-btn" id="nav-downloads" onclick="goPage('downloads',this)">
+        <span class="nb-icon">📥</span><span class="nb-label">Downloads</span>
+      </button>
+
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-footer-ttl">Event Info</div>
+      <div class="sb-footer-row"><span class="sb-footer-icon">📅</span><span>26–28 Nov 2026</span></div>
+      <div class="sb-footer-row"><span class="sb-footer-icon">📍</span><span>RDSO Stadium, Lucknow</span></div>
+      <div class="sb-footer-row"><span class="sb-footer-icon">🕙</span><span>10:00 – 18:00 hrs</span></div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+  <!-- ─── DASHBOARD ─── -->
+  <div id="page-dashboard" class="page active fade-in">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">📊</div>
+        <div><div class="pg-hdr-title">Exhibitor Dashboard</div><div class="pg-hdr-sub">InnoRail 2026 · 26–28 November · RDSO Stadium Grounds, Lucknow</div></div>
+      </div>
+    </div>
+
+    <div class="g4" style="margin-bottom:22px">
+      <div class="card card-hover stat-card" style="border-top-color:var(--navy)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="stat-label">Your Stall</div><div class="stat-value" style="color:var(--navy)">A-14</div></div>
+          <span style="font-size:24px;opacity:.7">📍</span>
+        </div>
+      </div>
+      <div class="card card-hover stat-card" style="border-top-color:var(--blue)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="stat-label">Area</div><div class="stat-value" style="color:var(--blue)">36 sqm</div></div>
+          <span style="font-size:24px;opacity:.7">📐</span>
+        </div>
+      </div>
+      <div class="card card-hover stat-card" style="border-top-color:var(--amber)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="stat-label">Space Type</div><div class="stat-value" style="color:var(--amber)">Built-Up</div></div>
+          <span style="font-size:24px;opacity:.7">🏗️</span>
+        </div>
+      </div>
+      <div class="card card-hover stat-card" style="border-top-color:var(--green)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="stat-label">Completion</div><div class="stat-value" style="color:var(--green)">17%</div></div>
+          <span style="font-size:24px;opacity:.7">✅</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2c gap-18">
+      <div class="card">
+        <div class="sc-hdr"><span class="sc-icon">☑️</span><div><div class="sc-title">Profile Completion Checklist</div></div><div class="sc-accent"></div></div>
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-mid);margin-bottom:6px"><span>Overall completion</span><span style="font-weight:700;color:var(--amber)">17%</span></div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:17%"></div></div>
+        </div>
+        <div class="checklist-item done">
+          <div class="ci-circle done">✓</div><span class="done ci-label">Fascia Details Form</span>
+        </div>
+        <div class="checklist-item todo" onclick="goSub('logo',document.getElementById('sub-logo'))">
+          <div class="ci-circle todo"></div><span class="todo ci-label">Upload Company Logo</span><span class="ci-cta">Complete →</span>
+        </div>
+        <div class="checklist-item todo" onclick="goPage('catalogue',document.getElementById('nav-catalogue'))">
+          <div class="ci-circle todo"></div><span class="todo ci-label">Catalogue Entry Form</span><span class="ci-cta">Complete →</span>
+        </div>
+        <div class="checklist-item todo" onclick="goSub('badges',document.getElementById('sub-badges'))">
+          <div class="ci-circle todo"></div><span class="todo ci-label">Badge Request Form</span><span class="ci-cta">Complete →</span>
+        </div>
+        <div class="checklist-item todo" onclick="goSub('electricity',document.getElementById('sub-electricity'))">
+          <div class="ci-circle todo"></div><span class="todo ci-label">Electricity Request Form</span><span class="ci-cta">Complete →</span>
+        </div>
+        <div class="checklist-item todo" style="margin-bottom:0">
+          <div class="ci-circle todo"></div><span class="todo ci-label">Advertisement Form</span><span class="ci-cta">Complete →</span>
+        </div>
+      </div>
+
+      <div class="fc gap-14">
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">📅</span><div><div class="sc-title">Key Deadlines</div></div><div class="sc-accent"></div></div>
+          <div class="dl-row dl-urgent"><span class="dl-label">Stand Design Submission</span><span class="dl-date">30 Oct 2026</span></div>
+          <div class="dl-row dl-urgent"><span class="dl-label">Electricity Form Deadline</span><span class="dl-date">31 Oct 2026</span></div>
+          <div class="dl-row dl-normal"><span class="dl-label">Stand Drawings Final</span><span class="dl-date">10 Nov 2026</span></div>
+          <div class="dl-row dl-normal"><span class="dl-label">Raw Space Possession</span><span class="dl-date">23 Nov 2026</span></div>
+          <div class="dl-row dl-normal"><span class="dl-label">Built-Up Stand Possession</span><span class="dl-date">25 Nov 2026</span></div>
+          <div class="dl-row dl-normal"><span class="dl-label">Exhibition Hours</span><span class="dl-date">10:00–18:00 daily</span></div>
+          <div class="dl-row dl-normal" style="margin-bottom:0"><span class="dl-label">Exhibit Removal</span><span class="dl-date">29 Nov · 06:00 hrs</span></div>
+        </div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">💳</span><div><div class="sc-title">Payment Status</div></div></div>
+          <div class="pay-row"><span style="font-size:12.5px;color:var(--text-mid)">Space Rental + GST</span><div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:600">₹4,67,280</span><span class="bs bs-paid"><span class="bs-dot"></span>Paid</span></div></div>
+          <div class="pay-row"><span style="font-size:12.5px;color:var(--text-mid)">Electricity Charges</span><div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:600">Pending submission</span><span class="bs bs-pending"><span class="bs-dot"></span>Pending</span></div></div>
+          <div class="pay-row" style="margin-bottom:0"><span style="font-size:12.5px;color:var(--text-mid)">Advertisement</span><div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:600">Pending selection</span><span class="bs bs-pending"><span class="bs-dot"></span>Pending</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card contact-card">
+      <div style="flex:1">
+        <div class="contact-title">Need Help? Contact the CII Trade Fairs Team</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.7)">📧 amit.sharma@cii.in &nbsp;|&nbsp; 📞 +91 124 4014060–67 &nbsp;|&nbsp; 📱 +91 9810284534</div>
+      </div>
+      <div style="margin-left:auto"><button class="btn" style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff">✉️ Send Message</button></div>
+    </div>
+  </div>
+
+  <!-- ─── LOGO ─── -->
+  <div id="page-logo" class="page">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">🖼️</div>
+        <div><div class="pg-hdr-title">Upload Company Logo</div><div class="pg-hdr-sub">Your logo will appear in the exhibitor catalogue, fascia board, and all event materials</div></div>
+      </div>
+    </div>
+    <div class="g2c gap-20">
+      <div class="fc gap-16">
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">⬆️</span><div><div class="sc-title">Logo Upload</div><div class="sc-sub">Upload all required logo variants</div></div><div class="sc-accent"></div></div>
+          <div class="fc gap-14">
+            <div>
+              <div class="field-label mb-6">Primary Logo (Colour)</div>
+              <div class="upload-zone" onclick="document.getElementById('logo-primary').click()">
+                <input type="file" id="logo-primary" accept="image/*" style="display:none" onchange="previewLogo(this)">
+                <div style="font-size:28px;margin-bottom:7px">🖼️</div>
+                <div id="logo-primary-label" style="font-size:13.5px;color:var(--text-mid);font-weight:600">Click to upload or drag &amp; drop</div>
+                <div style="font-size:12px;color:var(--text-light);margin-top:4px">PNG / SVG / EPS · Transparent background · Min 300 DPI</div>
+              </div>
+            </div>
+            <div>
+              <div class="field-label mb-6">Monochrome Version</div>
+              <div class="upload-zone" onclick="document.getElementById('logo-mono').click()">
+                <input type="file" id="logo-mono" accept="image/*" style="display:none" onchange="handleUpload(this,'logo-mono-lbl')">
+                <div style="font-size:28px;margin-bottom:7px">🖼️</div>
+                <div id="logo-mono-lbl" style="font-size:13.5px;color:var(--text-mid);font-weight:600">Click to upload or drag &amp; drop</div>
+                <div style="font-size:12px;color:var(--text-light);margin-top:4px">Black or white variant · Required for print</div>
+              </div>
+            </div>
+            <div>
+              <div class="field-label mb-6">Logo on Dark Background</div>
+              <div class="upload-zone" onclick="document.getElementById('logo-dark').click()">
+                <input type="file" id="logo-dark" accept="image/*" style="display:none" onchange="handleUpload(this,'logo-dark-lbl')">
+                <div style="font-size:28px;margin-bottom:7px">🖼️</div>
+                <div id="logo-dark-lbl" style="font-size:13.5px;color:var(--text-mid);font-weight:600">Click to upload or drag &amp; drop</div>
+                <div style="font-size:12px;color:var(--text-light);margin-top:4px">White / reversed logo version</div>
+              </div>
+            </div>
+            <div class="field"><label class="field-label">Logo Usage Instructions</label><textarea class="fi" rows="3" placeholder="Clear space requirements, colour restrictions, do-not-alter notes…"></textarea></div>
+          </div>
+        </div>
+        <button class="btn btn-p btn-full">💾 Save Logo Files</button>
+      </div>
+      <div class="fc gap-16">
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">👁️</span><div><div class="sc-title">Preview</div></div></div>
+          <div class="logo-preview-box" style="background:#fff"><div id="logo-prev-white" style="text-align:center;font-size:12px"><div style="font-size:28px;margin-bottom:4px">🖼️</div><div style="color:var(--text-light)">On White</div></div></div>
+          <div class="logo-preview-box" style="background:var(--navy)"><div style="text-align:center;font-size:12px"><div style="font-size:28px;margin-bottom:4px">🖼️</div><div style="color:rgba(255,255,255,.4)">On Dark</div></div></div>
+          <div class="logo-preview-box" style="background:var(--amber)"><div style="text-align:center;font-size:12px"><div style="font-size:28px;margin-bottom:4px">🖼️</div><div style="color:rgba(255,255,255,.4)">On Brand Amber</div></div></div>
+        </div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">📐</span><div><div class="sc-title">Specifications</div></div></div>
+          <div class="spec-row"><span style="font-size:12px;color:var(--text-mid)">Min Resolution</span><span style="font-size:12px;font-weight:600;color:var(--text)">300 DPI (print)</span></div>
+          <div class="spec-row"><span style="font-size:12px;color:var(--text-mid)">Preferred Formats</span><span style="font-size:12px;font-weight:600;color:var(--text)">EPS, SVG, AI, PNG</span></div>
+          <div class="spec-row"><span style="font-size:12px;color:var(--text-mid)">Accepted Formats</span><span style="font-size:12px;font-weight:600;color:var(--text)">PDF, TIFF, JPG</span></div>
+          <div class="spec-row"><span style="font-size:12px;color:var(--text-mid)">Background</span><span style="font-size:12px;font-weight:600;color:var(--text)">Transparent preferred</span></div>
+          <div class="spec-row"><span style="font-size:12px;color:var(--text-mid)">Colour Mode</span><span style="font-size:12px;font-weight:600;color:var(--text)">CMYK for print, RGB for digital</span></div>
+          <div class="spec-row" style="margin-bottom:0"><span style="font-size:12px;color:var(--text-mid)">Max File Size</span><span style="font-size:12px;font-weight:600;color:var(--text)">50 MB per file</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── BADGES ─── -->
+  <div id="page-badges" class="page">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">🪪</div>
+        <div><div class="pg-hdr-title">POC Registrations — Badge Request</div><div class="pg-hdr-sub">Register all personnel attending InnoRail 2026 on your behalf</div></div>
+      </div>
+      <button class="btn btn-p" onclick="addBadgePerson()">+ Add Person</button>
+    </div>
+    <div class="alert alert-blue"><span class="alert-icon">ℹ️</span><span>Exhibitor staff badges are included in your rental. Co-exhibitor staff is charged at <strong>₹15,500 + GST</strong> per person.</span></div>
+    <div id="badge-persons" class="fc gap-14 mt-18"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+      <div id="badge-summary" style="font-size:13px;color:var(--text-mid)"></div>
+      <div style="display:flex;gap:10px"><button class="btn btn-s">Save Draft</button><button class="btn btn-p">📤 Submit Badge Requests</button></div>
+    </div>
+  </div>
+
+  <!-- ─── FASCIA ─── -->
+  <div id="page-fascia" class="page">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">🎨</div>
+        <div><div class="pg-hdr-title">Fascia Board Request</div><div class="pg-hdr-sub">For built-up stalls — Fascia is the name board printed above your stall entrance</div></div>
+      </div>
+    </div>
+    <div class="alert alert-amber"><span class="alert-icon">ℹ️</span><span>Fascia is included for all built-up stalls. Ensure the company name is exactly as you want it to appear on-site.</span></div>
+    <div class="g2c gap-20 mt-18">
+      <div class="fc gap-16">
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">✏️</span><div><div class="sc-title">Fascia Content</div></div><div class="sc-accent"></div></div>
+          <div class="fc gap-14">
+            <div class="field"><label class="field-label">Company Name (Line 1)<span class="req">*</span></label><input class="fi" id="f-line1" placeholder="Main name — exactly as to appear" oninput="updateFascia()"></div>
+            <div class="field"><label class="field-label">Subtitle / Tagline (Line 2 — optional)</label><input class="fi" id="f-line2" placeholder="Division name, tagline, or leave blank" oninput="updateFascia()"></div>
+            <div class="field"><label class="field-label">Stall Number</label><input class="fi fi-ro" value="A-14" readonly></div>
+            <div class="field"><label class="field-label">Preferred Font Style</label><select class="fi" id="f-font" onchange="updateFascia()"><option value="bold-sans">Bold Sans-Serif (Modern)</option><option value="serif">Classic Serif</option><option value="condensed">Condensed / Impact</option><option value="custom">Custom (attach brand font)</option></select></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">🎨</span><div><div class="sc-title">Colour Preferences</div></div></div>
+          <div class="g2 mb-14">
+            <div><div class="field-label mb-6">Background Colour</div><div class="color-row"><input type="color" class="color-swatch" id="f-bg" value="#0f2d52" oninput="updateFascia()"><input class="fi" id="f-bg-hex" value="#0f2d52" oninput="syncColorHex('f-bg','f-bg-hex')"></div></div>
+            <div><div class="field-label mb-6">Text Colour</div><div class="color-row"><input type="color" class="color-swatch" id="f-text" value="#ffffff" oninput="updateFascia()"><input class="fi" id="f-text-hex" value="#ffffff" oninput="syncColorHex('f-text','f-text-hex')"></div></div>
+          </div>
+          <div class="field-label mb-8">Quick Presets</div>
+          <div class="preset-row">
+            <button class="preset-btn" style="background:#0f2d52;color:#fff" onclick="applyPreset('#0f2d52','#ffffff')">Navy / White</button>
+            <button class="preset-btn" style="background:#e8850a;color:#fff" onclick="applyPreset('#e8850a','#ffffff')">Amber / White</button>
+            <button class="preset-btn" style="background:#1a3f6f;color:#fcd9a0" onclick="applyPreset('#1a3f6f','#fcd9a0')">Navy / Gold</button>
+            <button class="preset-btn" style="background:#fff;color:#0f2d52" onclick="applyPreset('#ffffff','#0f2d52')">White / Navy</button>
+            <button class="preset-btn" style="background:#16a34a;color:#fff" onclick="applyPreset('#16a34a','#ffffff')">Green / White</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">📝</span><div><div class="sc-title">Additional Notes</div></div></div>
+          <div class="field"><label class="field-label">Special Instructions</label><textarea class="fi" rows="3" placeholder="Logo placement on fascia, brand guidelines, specific requirements…"></textarea></div>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn btn-s">Save Draft</button><button class="btn btn-p">📤 Submit Fascia Details</button></div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">👁️</span><div><div class="sc-title">Live Fascia Preview</div></div><div class="sc-accent"></div></div>
+          <div style="font-size:12px;color:var(--text-light);margin-bottom:10px">Approximate preview — actual proportions may vary.</div>
+          <div class="fascia-wrap">
+            <div class="fascia-hdr-bar" id="fascia-prev-bg" style="background:#0f2d52">
+              <div>
+                <div id="fascia-l1" style="font-size:22px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.2">Your Company Name</div>
+                <div id="fascia-l2" style="font-size:13px;color:#fff;opacity:.8;margin-top:4px;display:none"></div>
+              </div>
+              <div id="fascia-stall" style="font-size:12px;color:#fff;opacity:.6;text-align:right"><div>Stall</div><div style="font-size:18px;font-weight:700">A-14</div></div>
+            </div>
+            <div class="fascia-interior">[ Stall Interior ]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ELECTRICITY ─── -->
+  <div id="page-electricity" class="page">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">⚡</div>
+        <div><div class="pg-hdr-title">Electricity Request Form</div><div class="pg-hdr-sub">Submit your power requirements by 31 October 2026</div></div>
+      </div>
+    </div>
+    <div class="alert alert-amber"><span class="alert-icon">⚡</span><span>Available: <strong>230V ±10% Single Phase</strong> and <strong>400V ±10% Three Phase AC, 50 Hz</strong>. Internal wiring at exhibitor's cost via licensed contractor only.</span></div>
+    <div class="g2c gap-20 mt-18">
+      <div class="fc gap-16">
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">🧮</span><div><div class="sc-title">Equipment Load Calculator</div></div><div class="sc-accent"></div></div>
+          <div style="font-size:12px;color:var(--text-mid);margin-bottom:12px">List all electrical equipment to auto-calculate total load.</div>
+          <div class="equip-grid" style="margin-bottom:6px;font-size:11px;font-weight:700;color:var(--text-light);padding:0 4px">
+            <span>Equipment Name</span><span>Watts</span><span>Qty</span><span></span>
+          </div>
+          <div id="equip-rows" class="fc gap-8"></div>
+          <button onclick="addEquip()" style="background:var(--bg);border:1.5px dashed var(--border-mid);border-radius:8px;padding:8px;color:var(--text-mid);font-size:12px;font-weight:600;width:100%;margin-top:8px">+ Add Equipment</button>
+          <div style="margin-top:12px;padding:12px 14px;background:var(--amber-light);border:1px solid var(--amber-border);border-radius:9px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:var(--text-mid)">Calculated Total Load</span>
+            <span id="equip-total" style="font-weight:800;color:var(--amber);font-size:15px">0.00 KW</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">🏗️</span><div><div class="sc-title">Temporary Construction Power</div></div></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <input type="checkbox" id="temp-needed" style="width:16px;height:16px;accent-color:var(--amber)" onchange="toggleTemp()">
+            <label for="temp-needed" style="font-size:13px;color:var(--text);font-weight:500">I require temporary power during stand construction</label>
+          </div>
+          <div id="temp-fields" style="display:none">
+            <div class="g2 gap-12 mb-12">
+              <div class="field"><label class="field-label">Load (KW)</label><input class="fi" type="number" id="temp-kw" value="0" oninput="calcCost()" min="0"><div class="field-note">@ ₹1,000/KW/Day</div></div>
+              <div class="field"><label class="field-label">No. of Days</label><input class="fi" type="number" id="temp-days" value="1" oninput="calcCost()" min="1"></div>
+            </div>
+            <div class="field"><label class="field-label">Construction Equipment Description</label><textarea class="fi" rows="2" placeholder="Tools and equipment to be powered during setup…"></textarea></div>
+          </div>
+        </div>
+      </div>
+      <div class="fc gap-16">
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">🔌</span><div><div class="sc-title">Permanent Power Requirement</div></div><div class="sc-accent"></div></div>
+          <div class="fc gap-12">
+            <div class="field"><label class="field-label">Total KW Required</label><input class="fi" type="number" id="perm-kw" value="5" oninput="calcCost()" min="1"><div class="field-note">Add 20–30% safety buffer above calculated load.</div></div>
+            <div class="field"><label class="field-label">Supply Phase</label><select class="fi"><option>Single Phase (230V)</option><option>Three Phase (400V)</option></select></div>
+            <div class="field"><label class="field-label">Description / Purpose</label><textarea class="fi" rows="3" placeholder="Lighting, display screens, machinery demos, A/C…"></textarea></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sc-hdr"><span class="sc-icon">💰</span><div><div class="sc-title">Cost Summary</div></div></div>
+          <div class="cost-table" id="elec-cost-table">
+            <div class="cost-row"><span class="cost-lbl" id="el-perm-lbl">Permanent — 5 KW × ₹4,500</span><span class="cost-val" id="el-perm-val">₹22,500</span></div>
+            <div class="cost-row cost-bold"><span class="cost-lbl">Subtotal</span><span class="cost-val" id="el-sub-val">₹22,500</span></div>
+            <div class="cost-row"><span class="cost-lbl">GST @ 18%</span><span class="cost-val" id="el-gst-val">₹4,050</span></div>
+            <div class="cost-row cost-hi"><span class="cost-lbl">Total Payable</span><span class="cost-val" id="el-total-val">₹26,550</span></div>
+          </div>
+          <div style="margin-top:10px;font-size:11.5px;color:var(--text-light)">* Electricity point near stall. Internal distribution at exhibitor's cost via licensed contractor.</div>
+        </div>
+        <div style="display:flex;gap:10px"><button class="btn btn-s" style="flex:1;justify-content:center">Save Draft</button><button class="btn btn-p" style="flex:2;justify-content:center">📤 Submit Electricity Form</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CATALOGUE ─── -->
+  <div id="page-catalogue" class="page">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">📖</div>
+        <div><div class="pg-hdr-title">Catalogue Entry Form</div><div class="pg-hdr-sub">Your details will be published in the InnoRail 2026 Official Exhibitor Catalogue</div></div>
+      </div>
+      <span class="bs bs-approved"><span class="bs-dot"></span>Approved</span>
+    </div>
+    <div class="alert alert-green"><span class="alert-icon">✅</span><span>Catalogue entry is <strong>complimentary</strong> and included in your space rental. Fill carefully — this will be printed exactly as submitted.</span></div>
+    <div class="fc gap-18 mt-18">
+      <div class="card">
+        <div class="sc-hdr"><span class="sc-icon">🏢</span><div><div class="sc-title">Company Profile</div></div><div class="sc-accent"></div></div>
+        <div class="g2 gap-14">
+          <div class="cs2 field"><label class="field-label">Company / Organisation Name<span class="req">*</span></label><input class="fi" placeholder="Exactly as to appear in catalogue"></div>
+          <div class="field"><label class="field-label">Tagline / Slogan</label><input class="fi" placeholder="Brief tagline"></div>
+          <div class="field"><label class="field-label">Website</label><input class="fi" placeholder="https://www.yourcompany.com"></div>
+          <div class="field"><label class="field-label">Public Email</label><input class="fi" type="email" placeholder="info@company.com"></div>
+          <div class="field"><label class="field-label">Phone</label><input class="fi" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="cs2 field"><label class="field-label">Registered Address</label><input class="fi" placeholder="Full address"></div>
+          <div class="field"><label class="field-label">City</label><input class="fi"></div>
+          <div class="field"><label class="field-label">State</label><input class="fi"></div>
+          <div class="field"><label class="field-label">Country</label><input class="fi" value="India"></div>
+          <div class="field"><label class="field-label">PIN Code</label><input class="fi"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sc-hdr"><span class="sc-icon">🎯</span><div><div class="sc-title">Exhibit Details</div></div><div class="sc-accent"></div></div>
+        <div class="fc gap-14">
+          <div class="field"><label class="field-label">Company Description (max 150 words)<span class="req">*</span></label><textarea class="fi" rows="4" id="cat-desc" placeholder="Company introduction — expertise, history, role in the rail sector…" oninput="updateWordCount()"></textarea><div class="field-note" id="cat-wc">0 / 150 words</div></div>
+          <div class="field"><label class="field-label">Products / Services / Innovations on Display<span class="req">*</span></label><textarea class="fi" rows="4" placeholder="Key products, technologies, prototypes and innovations to be showcased at InnoRail 2026…"></textarea></div>
+          <div class="field"><label class="field-label">Co-Exhibiting Companies (if any)</label><textarea class="fi" rows="2" placeholder="List co-exhibitor company names…"></textarea></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sc-hdr"><span class="sc-icon">📍</span><div><div class="sc-title">Stall Details</div></div></div>
+        <div class="g3 gap-14">
+          <div class="field"><label class="field-label">Allotted Stall No.</label><input class="fi fi-ro" value="A-14" readonly></div>
+          <div class="field"><label class="field-label">Hangar</label><input class="fi fi-ro" value="Hangar A" readonly></div>
+          <div class="field"><label class="field-label">Space Type</label><input class="fi fi-ro" value="Built-Up (36 sqm)" readonly></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sc-hdr"><span class="sc-icon">🖼️</span><div><div class="sc-title">Logo for Catalogue</div></div></div>
+        <div class="upload-zone" onclick="document.getElementById('cat-logo').click()">
+          <input type="file" id="cat-logo" accept="image/*" style="display:none" onchange="handleUpload(this,'cat-logo-lbl')">
+          <div style="font-size:28px;margin-bottom:7px">🖼️</div>
+          <div id="cat-logo-lbl" style="font-size:13.5px;color:var(--text-mid);font-weight:600">Upload high-resolution logo</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px">EPS / AI / SVG preferred · CMYK · Transparent background · Min 300 DPI</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn btn-s">Save Draft</button><button class="btn btn-p">📤 Submit Catalogue Entry</button></div>
+    </div>
+  </div>
+
+  <!-- ─── DOWNLOADS ─── -->
+  <div id="page-downloads" class="page">
+    <div class="pg-hdr">
+      <div class="pg-hdr-left">
+        <div class="pg-hdr-icon">📥</div>
+        <div><div class="pg-hdr-title">Downloads</div><div class="pg-hdr-sub">Official documents, layouts and guidelines for InnoRail 2026</div></div>
+      </div>
+    </div>
+    <div class="alert alert-blue"><span class="alert-icon">ℹ️</span><span>CAD layout files are in DWG format (AutoCAD). Use these to plan your stall design and submit drawings to the organizer by <strong>30 October 2026</strong>.</span></div>
+    <div class="g2c gap-12 mt-18" id="downloads-grid"></div>
+  </div>
+
+  </main>
+</div><!-- /layout -->
+
+<script>
+/* ══ NAVIGATION ══ */
+let companyOpen = false;
+
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg){pg.classList.add('active');pg.classList.remove('fade-in');void pg.offsetWidth;pg.classList.add('fade-in');}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.sub-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  // close company submenu when top-level clicked
+  companyOpen=false;
+  document.getElementById('sub-company').classList.remove('open');
+  document.getElementById('nav-company').classList.remove('co-open','active');
+}
+
+function goSub(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg){pg.classList.add('active');pg.classList.remove('fade-in');void pg.offsetWidth;pg.classList.add('fade-in');}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.sub-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-company').classList.add('active');
+  if(btn) btn.classList.add('active');
+  // open company submenu
+  if(!companyOpen){companyOpen=true;document.getElementById('sub-company').classList.add('open');document.getElementById('nav-company').classList.add('co-open');}
+}
+
+function toggleCompany() {
+  companyOpen = !companyOpen;
+  document.getElementById('sub-company').classList.toggle('open', companyOpen);
+  document.getElementById('nav-company').classList.toggle('co-open', companyOpen);
+}
+
+/* ══ LOGO ══ */
+function previewLogo(input){
+  const f=input.files[0];if(!f)return;
+  const lbl=document.getElementById('logo-primary-label');
+  lbl.textContent='✓ '+f.name;lbl.style.color='var(--green)';
+  document.getElementById('logo-prev-white').innerHTML=`<img src="${URL.createObjectURL(f)}" style="max-height:70px;max-width:100%;object-fit:contain">`;
+}
+function handleUpload(input,lblId){
+  const f=input.files[0];if(!f)return;
+  const lbl=document.getElementById(lblId);
+  if(lbl){lbl.textContent='✓ '+f.name;lbl.style.color='var(--green)';}
+}
+
+/* ══ FASCIA ══ */
+const fontMap={'bold-sans':"'Plus Jakarta Sans',sans-serif",serif:"Georgia,serif",condensed:"Impact,sans-serif",custom:"'Plus Jakarta Sans',sans-serif"};
+function updateFascia(){
+  const line1=document.getElementById('f-line1').value||'Your Company Name';
+  const line2=document.getElementById('f-line2').value;
+  const font=document.getElementById('f-font').value;
+  const bg=document.getElementById('f-bg').value;
+  const txt=document.getElementById('f-text').value;
+  document.getElementById('fascia-prev-bg').style.background=bg;
+  const l1=document.getElementById('fascia-l1');l1.textContent=line1;l1.style.color=txt;l1.style.fontFamily=fontMap[font];
+  const l2=document.getElementById('fascia-l2');
+  if(line2){l2.style.display='block';l2.style.color=txt;l2.textContent=line2;}else{l2.style.display='none';}
+  document.getElementById('fascia-stall').style.color=txt;
+  document.getElementById('f-bg-hex').value=bg;document.getElementById('f-text-hex').value=txt;
+}
+function syncColorHex(cId,hId){const h=document.getElementById(hId).value;if(/^#[0-9A-Fa-f]{6}$/.test(h)){document.getElementById(cId).value=h;updateFascia();}}
+function applyPreset(bg,txt){document.getElementById('f-bg').value=bg;document.getElementById('f-text').value=txt;updateFascia();}
+
+/* ══ ELECTRICITY ══ */
+let equipItems=[{id:1,name:'',watts:0,qty:1}];
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function renderEquip(){
+  const c=document.getElementById('equip-rows');c.innerHTML='';
+  equipItems.forEach((it,i)=>{
+    const row=document.createElement('div');row.className='equip-grid';
+    row.innerHTML=`<input class="fi" style="font-size:12px;padding:8px 10px" placeholder="Equipment ${i+1}" value="${it.name}" oninput="updEquip(${it.id},'name',this.value)"><input class="fi" type="number" style="font-size:12px;padding:8px 10px" value="${it.watts}" oninput="updEquip(${it.id},'watts',this.value)"><input class="fi" type="number" style="font-size:12px;padding:8px 10px" value="${it.qty}" oninput="updEquip(${it.id},'qty',this.value)"><button onclick="rmEquip(${it.id})" style="background:none;border:none;color:var(--red);font-size:15px;opacity:${equipItems.length===1?.3:1}" ${equipItems.length===1?'disabled':''}>✕</button>`;
+    c.appendChild(row);
+  });calcEquipTotal();
+}
+function addEquip(){equipItems.push({id:Date.now(),name:'',watts:0,qty:1});renderEquip();}
+function rmEquip(id){if(equipItems.length===1)return;equipItems=equipItems.filter(x=>x.id!==id);renderEquip();}
+function updEquip(id,k,v){const it=equipItems.find(x=>x.id===id);if(it){it[k]=v;calcEquipTotal();calcCost();}}
+function calcEquipTotal(){document.getElementById('equip-total').textContent=(equipItems.reduce((a,x)=>a+(Number(x.watts)||0)*(Number(x.qty)||0),0)/1000).toFixed(2)+' KW';}
+function calcCost(){
+  const pk=Number(document.getElementById('perm-kw').value)||0,pc=pk*4500;
+  const tn=document.getElementById('temp-needed').checked,tk=Number(document.getElementById('temp-kw').value)||0,td=Number(document.getElementById('temp-days').value)||1,tc=tn?tk*1000*td:0;
+  const sub=pc+tc;
+  document.getElementById('el-perm-lbl').textContent=`Permanent — ${pk} KW × ₹4,500`;
+  document.getElementById('el-perm-val').textContent=fmt(pc);
+  let tr=document.getElementById('el-temp-row');
+  if(tn&&tk>0){if(!tr){tr=document.createElement('div');tr.id='el-temp-row';tr.className='cost-row';const t=document.getElementById('elec-cost-table');t.insertBefore(tr,t.children[1]);}tr.innerHTML=`<span class="cost-lbl">Temp — ${tk}KW × ₹1,000 × ${td}d</span><span class="cost-val">${fmt(tc)}</span>`;}else if(tr)tr.remove();
+  document.getElementById('el-sub-val').textContent=fmt(sub);
+  document.getElementById('el-gst-val').textContent=fmt(Math.round(sub*.18));
+  document.getElementById('el-total-val').textContent=fmt(Math.round(sub*1.18));
+}
+function toggleTemp(){document.getElementById('temp-fields').style.display=document.getElementById('temp-needed').checked?'block':'none';calcCost();}
+
+/* ══ BADGES ══ */
+const badgeTypes=[{value:'exhibitor',label:'Exhibitor Staff (Included)'},{value:'coexhibitor',label:'Co-Exhibitor Staff (Chargeable)'},{value:'setup',label:'Setup / Construction Crew'},{value:'vip',label:'VIP / Guest Pass'}];
+const badgeColors={exhibitor:'#0f2d52',coexhibitor:'#2563eb',setup:'#92400e',vip:'#e8850a'};
+let members=[{id:1,name:'',designation:'',email:'',mobile:'',type:'exhibitor'}];
+function renderBadges(){
+  const c=document.getElementById('badge-persons');c.innerHTML='';
+  members.forEach((m,idx)=>{
+    const bg=badgeColors[m.type]||'#0f2d52';
+    const tl=(badgeTypes.find(t=>t.value===m.type)?.label.split(' ')[0]||'EXHIBITOR').toUpperCase();
+    const opts=badgeTypes.map(t=>`<option value="${t.value}"${m.type===t.value?' selected':''}>${t.label}</option>`).join('');
+    const div=document.createElement('div');div.className='card';
+    div.innerHTML=`<div class="sc-hdr"><span class="sc-icon">👤</span><div><div class="sc-title">Person ${idx+1}</div><div class="sc-sub">${m.name?m.name+(m.designation?' — '+m.designation:''):'Fill in details below'}</div></div></div>
+    <div class="g3" style="gap:13px">
+      <div class="field"><label class="field-label">Full Name<span class="req">*</span></label><input class="fi" value="${m.name}" placeholder="As on ID" oninput="updMember(${m.id},'name',this.value)"></div>
+      <div class="field"><label class="field-label">Designation<span class="req">*</span></label><input class="fi" value="${m.designation}" oninput="updMember(${m.id},'designation',this.value)"></div>
+      <div class="field"><label class="field-label">Badge Type</label><select class="fi" onchange="updMember(${m.id},'type',this.value)">${opts}</select></div>
+      <div class="field"><label class="field-label">Email<span class="req">*</span></label><input class="fi" type="email" value="${m.email}" oninput="updMember(${m.id},'email',this.value)"></div>
+      <div class="field"><label class="field-label">Mobile</label><input class="fi" value="${m.mobile}" oninput="updMember(${m.id},'mobile',this.value)"></div>
+      <div class="field"><label class="field-label">Passport Photo</label><div class="upload-zone" style="padding:10px;font-size:11px;color:var(--text-light)">📷 Upload photo</div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;align-items:center;gap:14px">
+      <div class="badge-mini"><div class="bm-header" style="background:${bg}"><div style="font-size:8px;color:rgba(255,255,255,.75);letter-spacing:1px;text-transform:uppercase">InnoRail 2026</div><div style="font-size:8px;color:rgba(255,255,255,.9);margin-top:1px">26–28 Nov · Lucknow</div></div><div class="bm-body"><div class="bm-photo">👤</div><div class="bm-name">${m.name||'Full Name'}</div><div class="bm-desig">${m.designation||'Designation'}</div><div class="bm-type" style="background:${bg}">${tl}</div></div></div>
+      ${members.length>1?`<button onclick="removeMember(${m.id})" style="padding:8px 16px;border-radius:8px;background:var(--red-light);border:1px solid #fecaca;color:var(--red);font-size:13px;font-weight:600;margin-left:auto">Remove</button>`:''}
+    </div>`;
+    c.appendChild(div);
+  });
+  const co=members.filter(m=>m.type==='coexhibitor').length;
+  document.getElementById('badge-summary').innerHTML=`Total: <strong>${members.length}</strong> person${members.length!==1?'s':''} · Co-exhibitor: <strong style="color:var(--red)">${co} × ₹15,500</strong>`;
+}
+function addBadgePerson(){members.push({id:Date.now(),name:'',designation:'',email:'',mobile:'',type:'exhibitor'});renderBadges();}
+function removeMember(id){members=members.filter(m=>m.id!==id);renderBadges();}
+function updMember(id,k,v){const m=members.find(x=>x.id===id);if(m){m[k]=v;renderBadges();}}
+
+/* ══ CATALOGUE ══ */
+function updateWordCount(){
+  const w=document.getElementById('cat-desc').value.trim().split(/\s+/).filter(Boolean).length;
+  const el=document.getElementById('cat-wc');el.textContent=`${w} / 150 words`;el.style.color=w>150?'var(--red)':'var(--text-light)';
+}
+
+/* ══ DOWNLOADS ══ */
+const docs=[
+  {name:'InnoRail 2026 Exhibitor Manual',size:'3.2 MB',type:'PDF',icon:'📘',date:'15 Mar 2026'},
+  {name:'Hangar A – CAD Layout (DWG)',size:'8.1 MB',type:'DWG',icon:'📐',date:'18 Mar 2026'},
+  {name:'Hangar B – CAD Layout (DWG)',size:'7.4 MB',type:'DWG',icon:'📐',date:'18 Mar 2026'},
+  {name:'Hangar A – Layout PDF',size:'1.6 MB',type:'PDF',icon:'🗺️',date:'18 Mar 2026'},
+  {name:'Hangar B – Layout PDF',size:'1.4 MB',type:'PDF',icon:'🗺️',date:'18 Mar 2026'},
+  {name:'Stand Design Guidelines',size:'2.8 MB',type:'PDF',icon:'📋',date:'10 Jan 2026'},
+  {name:'Exhibitor Rules & Regulations',size:'0.9 MB',type:'PDF',icon:'📜',date:'05 Jan 2026'},
+  {name:'Domestic Application Form',size:'0.4 MB',type:'PDF',icon:'📝',date:'05 Jan 2026'},
+  {name:'Overseas Application Form',size:'0.4 MB',type:'PDF',icon:'📝',date:'05 Jan 2026'},
+  {name:'Catalogue Entry Template',size:'0.2 MB',type:'DOCX',icon:'📄',date:'01 Feb 2026'},
+  {name:'Freight & Customs Guide',size:'1.1 MB',type:'PDF',icon:'🚚',date:'20 Jan 2026'},
+  {name:'Fire Safety & Emergency Plan',size:'0.7 MB',type:'PDF',icon:'🔥',date:'05 Jan 2026'},
+];
+const typeC={PDF:'#dc2626',DWG:'#2563eb',DOCX:'#7c3aed'};
+function renderDownloads(){
+  const g=document.getElementById('downloads-grid');
+  docs.forEach(d=>{
+    const div=document.createElement('div');div.className='card card-hover dld-card';
+    div.innerHTML=`<div style="font-size:24px;flex-shrink:0">${d.icon}</div><div style="flex:1;min-width:0"><div class="dld-name">${d.name}</div><div class="dld-meta">Updated: ${d.date} · ${d.size}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0"><span class="dld-type" style="background:${(typeC[d.type]||'#666')}18;color:${typeC[d.type]||'#666'}">${d.type}</span><button class="btn btn-s" style="padding:5px 13px;font-size:12px">⬇ Download</button></div>`;
+    g.appendChild(div);
+  });
+}
+
+/* ══ INIT ══ */
+window.addEventListener('load',()=>{renderEquip();renderBadges();renderDownloads();calcCost();updateFascia();});
+</script>
+</body>
+</html>
